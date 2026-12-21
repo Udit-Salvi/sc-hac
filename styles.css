@@ -1,0 +1,65 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #09090B;
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+
+    /* Centered mobile-first shell on desktop */
+    @media (min-width: 640px) {
+      body {
+        background: radial-gradient(circle at 50% 0%, rgba(139, 17, 28, 0.22), #050507 58%);
+      }
+      #app-shell {
+        box-shadow: 0 0 70px rgba(0, 0, 0, 0.9);
+        border-left: 1px solid rgba(255, 255, 255, 0.06);
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+      }
+    }
+    #app-shell {
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background: #0F0F12;
+      position: relative;
+    }
+
+    .glass-card {
+      background: linear-gradient(155deg, rgba(22, 22, 26, 0.96), rgba(15, 15, 18, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .accent-gradient {
+      background: linear-gradient(135deg, #F97316 0%, #E11D48 60%, #8B111C 100%);
+    }
+    .accent-text {
+      background: linear-gradient(135deg, #FB923C 0%, #F43F5E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .fab-glow {
+      box-shadow: 0 0 22px rgba(249, 115, 22, 0.45), 0 6px 18px rgba(139, 17, 28, 0.55);
+    }
+    .sos-pulse {
+      animation: sosPulse 2.2s infinite ease-in-out;
+    }
+    @keyframes sosPulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(225, 29, 72, 0.4); }
+      50% { box-shadow: 0 0 26px rgba(249, 115, 22, 0.7); }
+    }
+    @keyframes splashEnter {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .splash-anim { animation: splashEnter 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .leaflet-container { background: #0B0B0E !important; font-family: 'Inter', sans-serif !important; }
+    .leaflet-control-zoom a { background: #16161A !important; color: #fff !important; border-color: rgba(255,255,255,0.12) !important; }
+    .leaflet-control-attribution { background: rgba(9,9,11,0.75) !important; color: rgba(255,255,255,0.45) !important; font-size: 9px !important; }
+    .leaflet-control-attribution a { color: #FB923C !important; }

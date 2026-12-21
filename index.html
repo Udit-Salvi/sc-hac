@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090B" />
+  <title>CLUSTER MOTO — Ride Together. Explore Together.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Leaflet Interactive Dark Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090B',
+            surface: '#0F0F12',
+            card: '#16161A',
+            crimson: '#8B111C',
+            crimsonBright: '#E11D48',
+            motoOrange: '#F97316',
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+
+  <!-- ======================== SPLASH SCREEN ======================== -->
+  <div id="splash-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#09090B] transition-opacity duration-500">
+    <div class="splash-anim flex flex-col items-center px-6 text-center">
+      <div id="splash-logo" class="w-40 h-40 mb-5 drop-shadow-[0_0_28px_rgba(225,29,72,0.4)]"></div>
+      <h1 class="font-display text-3xl font-extrabold tracking-widest text-white">CLUSTER <span class="accent-text">MOTO</span></h1>
+      <p class="mt-2 text-xs tracking-[0.22em] text-zinc-400 uppercase">Ride Together. Explore Together.</p>
+      <div class="mt-7 w-40 h-1 bg-zinc-800 rounded-full overflow-hidden">
+        <div id="splash-bar" class="h-full accent-gradient w-0 transition-all duration-[2000ms] ease-out"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== APP SHELL ======================== -->
+  <div id="app-shell" class="pb-24">
+
+    <!-- ==================== AUTH SCREEN ==================== -->
+    <section id="auth-screen" class="hidden min-h-dvh flex flex-col justify-between p-6 bg-obsidian">
+      <div class="flex flex-col items-center pt-5">
+        <div id="auth-logo" class="w-24 h-24 mb-3"></div>
+        <h2 class="font-display text-2xl font-bold text-white">CLUSTER MOTO</h2>
+        <p class="text-xs text-zinc-400 mt-1 text-center">Sign in or create your rider profile to get started.</p>
+      </div>
+
+      <div class="my-5 glass-card rounded-3xl p-5">
+        <!-- Auth Tabs -->
+        <div class="grid grid-cols-3 gap-1 p-1 bg-black/50 rounded-2xl mb-4 text-xs font-semibold">
+          <button onclick="setAuthTab('login')" id="auth-tab-login" class="py-2 rounded-xl accent-gradient text-white transition">Sign In</button>
+          <button onclick="setAuthTab('register')" id="auth-tab-register" class="py-2 rounded-xl text-zinc-400 hover:text-white transition">Create</button>
+          <button onclick="setAuthTab('otp')" id="auth-tab-otp" class="py-2 rounded-xl text-zinc-400 hover:text-white transition">Phone OTP</button>
+        </div>
+
+        <!-- Sign In Form (EMPTY - no prefilled credentials) -->
+        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Email Address</label>
+            <input type="email" id="login-email" required placeholder="Enter your email" autocomplete="email"
+              class="w-full px-4 py-3 rounded-2xl bg-black/60 border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Password</label>
+            <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password"
+              class="w-full px-4 py-3 rounded-2xl bg-black/60 border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="openModal('forgot-modal')" class="text-xs text-motoOrange hover:underline">Forgot password?</button>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl accent-gradient font-semibold text-sm text-white shadow-lg active:scale-[0.99] transition">
+            Sign In
+          </button>
+        </form>
+
+        <!-- Create Account Form (EMPTY) -->
+        <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-2.5 max-h-[360px] overflow-y-auto no-scrollbar pr-0.5">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="reg-name" required placeholder="Full Name *"
+              class="px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+            <input type="text" id="reg-username" required placeholder="Username *"
+              class="px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          </div>
+          <input type="email" id="reg-email" required placeholder="Email Address *"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          <input type="password" id="reg-password" required minlength="6" placeholder="Password (min 6 chars) *"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          <div class="grid grid-cols-2 gap-2">
+            <input type="tel" id="reg-phone" required placeholder="Phone Number *"
+              class="px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+            <input type="tel" id="reg-emergency" placeholder="Emergency Contact"
+              class="px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          </div>
+          <input type="text" id="reg-bike" placeholder="Motorcycle Brand & Model (optional)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="reg-city" placeholder="City (optional)"
+              class="px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+            <select id="reg-exp" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-zinc-300 focus:outline-none focus:border-motoOrange">
+              <option value="">Experience (optional)</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Expert">Expert</option>
+            </select>
+          </div>
+          <label class="flex items-start gap-2 pt-1 text-[11px] text-zinc-400 cursor-pointer">
+            <input type="checkbox" id="reg-terms" required class="mt-0.5 accent-motoOrange" />
+            <span>I agree to the <button type="button" onclick="openModal('terms-modal')" class="text-white underline">Terms & Conditions</button> and <button type="button" onclick="openModal('terms-modal')" class="text-white underline">Privacy Policy</button>.</span>
+          </label>
+          <button type="submit" class="w-full py-3 rounded-2xl accent-gradient font-semibold text-sm text-white">
+            Create Account
+          </button>
+        </form>
+
+        <!-- Phone OTP Form (requires Firebase config note) -->
+        <form id="form-otp" onsubmit="handleOtpInfo(event)" class="hidden space-y-3">
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Phone Number</label>
+            <input type="tel" id="otp-phone" required placeholder="+91 XXXXX XXXXX"
+              class="w-full px-4 py-3 rounded-2xl bg-black/60 border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          </div>
+          <p class="text-[11px] text-zinc-400 leading-relaxed bg-black/40 border border-white/5 rounded-xl p-3">
+            Live SMS OTP verification requires connecting a Firebase Authentication project. Tap below to view setup details or register with email & password.
+          </p>
+          <button type="submit" class="w-full py-3 rounded-2xl accent-gradient font-semibold text-sm text-white">
+            Configure Firebase OTP
+          </button>
+        </form>
+
+        <!-- Social Login -->
+        <div class="flex items-center gap-3 my-4">
+          <div class="h-px flex-1 bg-white/10"></div>
+          <span class="text-[10px] text-zinc-500 uppercase tracking-wider">Or continue with</span>
+          <div class="h-px flex-1 bg-white/10"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="openFirebaseModal('Google')" class="flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-zinc-900 border border-white/10 text-xs font-medium text-white hover:bg-zinc-800 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-.9 2.3-2 3l3.2 2.5c1.9-1.7 3-4.3 3-7.4 0-.7-.1-1.4-.2-2H12z"/><path fill="#34A853" d="M6.6 14.3l-.9.7-2.6 2C4.7 20.1 8.1 22 12 22c2.9 0 5.3-1 7.1-2.6l-3.2-2.5c-.9.6-2.1 1-3.9 1-3 0-5.5-2-6.4-4.7z"/><path fill="#4A90E2" d="M3.1 7C2.4 8.5 2 10.2 2 12s.4 3.5 1.1 5l3.5-2.7c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L3.1 7z"/><path fill="#FBBC05" d="M12 6.1c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 2.8 14.9 2 12 2 8.1 2 4.7 3.9 3.1 7l3.5 2.7c.9-2.7 3.4-3.6 5.4-3.6z"/></svg>
+            Google
+          </button>
+          <button type="button" onclick="openFirebaseModal('Apple')" class="flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-zinc-900 border border-white/10 text-xs font-medium text-white hover:bg-zinc-800 transition">
+            <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+            Apple
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-center text-zinc-500">
+        All rider data you create is stored locally on your device.
+      </p>
+    </section>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <main id="main-app" class="hidden">
+
+      <!-- ============ TAB 1: HOME ============ -->
+      <section id="tab-home" class="tab-panel p-4 space-y-5">
+        <!-- Welcome Header -->
+        <div class="flex items-center justify-between pt-2">
+          <div class="flex items-center gap-3">
+            <button onclick="switchTab('user')" class="relative">
+              <div id="home-avatar" class="w-12 h-12 rounded-2xl accent-gradient flex items-center justify-center font-display font-bold text-white text-base overflow-hidden ring-2 ring-white/10"></div>
+            </button>
+            <div>
+              <p class="text-xs text-zinc-400">Welcome back,</p>
+              <h1 id="home-name" class="font-display text-lg font-bold text-white leading-tight"></h1>
+            </div>
+          </div>
+          <button onclick="openModal('notifications-modal')" class="relative p-2.5 rounded-2xl glass-card text-zinc-200 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <span id="notif-dot" class="hidden absolute top-2 right-2 w-2 h-2 bg-motoOrange rounded-full"></span>
+          </button>
+        </div>
+
+        <!-- Location Pill -->
+        <div class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="p-2 rounded-xl bg-motoOrange/15 text-motoOrange">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </span>
+            <div>
+              <p id="home-location" class="text-xs font-semibold text-white">Location not set</p>
+              <p class="text-[11px] text-zinc-500">Tap Maps to use live GPS</p>
+            </div>
+          </div>
+          <button onclick="switchTab('maps')" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-semibold text-zinc-200 hover:text-white">
+            Open Map
+          </button>
+        </div>
+
+        <!-- My Groups -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="font-display text-base font-bold text-white">My Riding Groups</h2>
+            <button onclick="switchTab('groups')" class="text-xs font-semibold text-motoOrange">See All</button>
+          </div>
+          <div id="home-groups-container"></div>
+        </div>
+
+        <!-- Upcoming Trips -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="font-display text-base font-bold text-white">Upcoming Trips</h2>
+            <button onclick="switchTab('create'); setCreateMode('trip');" class="text-xs font-semibold text-motoOrange">+ Create</button>
+          </div>
+          <div id="home-trips-container"></div>
+        </div>
+
+        <!-- Automotive News (ZERO fake articles) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-base font-bold text-white">Automotive News</h2>
+              <p class="text-[11px] text-zinc-500">Direct official portals • No fabricated headlines</p>
+            </div>
+            <button onclick="openModal('news-api-modal')" class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[10px] font-semibold text-zinc-300">
+              API Key
+            </button>
+          </div>
+          <div id="news-portal-cards" class="space-y-2">
+            <a href="https://www.autocarindia.com/bikes" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between glass-card rounded-2xl p-3.5 hover:border-motoOrange/50 transition">
+              <div>
+                <p class="text-sm font-semibold text-white">Autocar India — Motorcycles</p>
+                <p class="text-[11px] text-zinc-400">Launches, reviews & road tests</p>
+              </div>
+              <span class="text-xs font-bold text-motoOrange">Open ↗</span>
+            </a>
+            <a href="https://www.bikewale.com/news/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between glass-card rounded-2xl p-3.5 hover:border-motoOrange/50 transition">
+              <div>
+                <p class="text-sm font-semibold text-white">BikeWale News</p>
+                <p class="text-[11px] text-zinc-400">Upcoming bikes & India price updates</p>
+              </div>
+              <span class="text-xs font-bold text-motoOrange">Open ↗</span>
+            </a>
+            <a href="https://www.zigwheels.com/news-features" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between glass-card rounded-2xl p-3.5 hover:border-motoOrange/50 transition">
+              <div>
+                <p class="text-sm font-semibold text-white">ZigWheels Auto & EV News</p>
+                <p class="text-[11px] text-zinc-400">Cars, EVs & industry updates</p>
+              </div>
+              <span class="text-xs font-bold text-motoOrange">Open ↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 2: GROUPS ============ -->
+      <section id="tab-groups" class="tab-panel hidden p-4 space-y-4">
+        <div class="flex items-center justify-between pt-2">
+          <div>
+            <h1 class="font-display text-xl font-bold text-white">Groups</h1>
+            <p class="text-xs text-zinc-400">Your riding crews, chat & group calls</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openModal('join-group-modal')" class="px-3 py-2 rounded-2xl bg-white/5 border border-white/10 text-xs font-semibold text-zinc-200">Join Code</button>
+            <button onclick="switchTab('create'); setCreateMode('group');" class="px-3 py-2 rounded-2xl accent-gradient text-xs font-semibold text-white">+ New</button>
+          </div>
+        </div>
+
+        <input type="text" id="group-search" oninput="renderGroupsTab()" placeholder="Search your groups..."
+          class="w-full px-4 py-3 rounded-2xl glass-card text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-motoOrange" />
+
+        <div id="groups-list-container" class="space-y-3"></div>
+      </section>
+
+      <!-- ============ TAB 3: CREATE ============ -->
+      <section id="tab-create" class="tab-panel hidden p-4 space-y-4">
+        <div class="pt-2">
+          <h1 class="font-display text-xl font-bold text-white">Create</h1>
+          <p class="text-xs text-zinc-400">Start a real riding group or schedule a new trip</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-zinc-900 border border-white/10">
+          <button id="create-mode-trip" onclick="setCreateMode('trip')" class="py-2.5 rounded-xl text-xs font-bold accent-gradient text-white transition">Create New Trip</button>
+          <button id="create-mode-group" onclick="setCreateMode('group')" class="py-2.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition">Create New Group</button>
+        </div>
+
+        <!-- Create Trip Form -->
+        <form id="form-create-trip" onsubmit="handleCreateTrip(event)" class="glass-card rounded-3xl p-4 space-y-3">
+          <input id="trip-name" required placeholder="Trip Name *" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="trip-start" required placeholder="Starting Location *" class="px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+            <input id="trip-dest" required placeholder="Destination *" class="px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          </div>
+
+          <!-- Dynamic Intermediate Stops -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] text-zinc-400">Intermediate Stops</label>
+              <button type="button" onclick="addStopField()" class="text-xs font-semibold text-motoOrange">+ Add Stop</button>
+            </div>
+            <div id="trip-stops-container" class="space-y-2"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1">Departure Date *</label>
+              <input id="trip-date" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1">Departure Time *</label>
+              <input id="trip-time" type="time" required class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-zinc-400 mb-1">Expected Return Date (optional)</label>
+            <input id="trip-return-date" type="date" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <input id="trip-max" type="number" min="1" max="500" placeholder="Max Riders" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600" />
+            <input id="trip-budget" type="number" min="0" placeholder="Budget (₹)" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600" />
+            <select id="trip-category" class="px-2 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-zinc-300">
+              <option value="All">All Bikes</option>
+              <option value="Sport">Sport</option>
+              <option value="Cruiser">Cruiser</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Touring">Touring</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="trip-privacy" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-zinc-300">
+              <option value="Public">Public Trip</option>
+              <option value="Private">Private Trip</option>
+            </select>
+            <select id="trip-group-select" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-zinc-300">
+              <option value="">No Group (Solo)</option>
+            </select>
+          </div>
+
+          <textarea id="trip-desc" rows="2" placeholder="Trip briefing, meeting point & notes..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange"></textarea>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl accent-gradient font-bold text-sm text-white shadow-lg">
+            Save Trip
+          </button>
+        </form>
+
+        <!-- Create Group Form -->
+        <form id="form-create-group" onsubmit="handleCreateGroup(event)" class="hidden glass-card rounded-3xl p-4 space-y-3">
+          <input id="grp-name" required placeholder="Group Name *" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange" />
+          <textarea id="grp-desc" required rows="2" placeholder="Group description & riding style *" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange"></textarea>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="grp-privacy" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-zinc-300">
+              <option value="Public">Public</option>
+              <option value="Private">Private</option>
+            </select>
+            <div class="flex gap-1">
+              <input id="grp-invite" readonly class="w-full px-2.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs font-mono font-bold text-motoOrange" />
+              <button type="button" onclick="copyText('grp-invite', 'Invite code copied!')" class="px-2.5 rounded-xl bg-zinc-800 text-[11px] text-white">Copy</button>
+            </div>
+          </div>
+
+          <textarea id="grp-rules" rows="2" placeholder="Group rules (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-motoOrange"></textarea>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl accent-gradient font-bold text-sm text-white shadow-lg">
+            Create Group
+          </button>
+        </form>
+      </section>
+
+      <!-- ============ TAB 4: MAPS & LIVE RIDE ============ -->
+      <section id="tab-maps" class="tab-panel hidden space-y-3 pb-4">
+        <div class="px-4 pt-4 flex items-center justify-between">
+          <div>
+            <h1 class="font-display text-xl font-bold text-white">Maps & Live Ride</h1>
+            <p id="map-subtitle" class="text-xs text-zinc-400">Default center: Mumbai until GPS enabled</p>
+          </div>
+          <button id="share-loc-btn" onclick="toggleLocationSharing()" class="px-3 py-2 rounded-2xl text-xs font-semibold bg-zinc-900 text-zinc-300 border border-white/10">
+            Share GPS
+          </button>
+        </div>
+
+        <!-- Destination Search Bar -->
+        <form onsubmit="openDestinationInMaps(event)" class="px-4 flex gap-2">
+          <input id="map-search-input" type="text" placeholder="Search destination for Google Maps..."
+            class="flex-1 px-4 py-2.5 rounded-2xl glass-card text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-motoOrange" />
+          <button type="submit" class="px-4 py-2.5 rounded-2xl accent-gradient text-xs font-bold text-white">Go</button>
+        </form>
+
+        <!-- Leaflet Dark Map -->
+        <div class="mx-4 rounded-3xl overflow-hidden border border-white/10 relative h-[320px] bg-zinc-950">
+          <div id="leaflet-map" class="w-full h-full z-10"></div>
+          <button onclick="locateUser()" class="absolute bottom-3 right-3 z-[400] px-3 py-2 rounded-xl bg-obsidian/95 border border-white/15 text-xs font-semibold text-white shadow-lg">
+            ◎ Locate Me
+          </button>
+        </div>
+
+        <!-- Live Rider Status Broadcast -->
+        <div class="px-4">
+          <p class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-2">Log Status Broadcast</p>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="broadcastStatus('All Good')" class="shrink-0 px-3.5 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">✓ All Good</button>
+            <button onclick="broadcastStatus('Need Fuel')" class="shrink-0 px-3.5 py-2 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold">⛽ Need Fuel</button>
+            <button onclick="broadcastStatus('Bike Breakdown')" class="shrink-0 px-3.5 py-2 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-semibold">🔧 Breakdown</button>
+            <button onclick="broadcastStatus('Need Food')" class="shrink-0 px-3.5 py-2 rounded-2xl bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-semibold">🍔 Need Food</button>
+            <button onclick="broadcastStatus('Need Rest')" class="shrink-0 px-3.5 py-2 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-semibold">☕ Need Rest</button>
+            <button onclick="broadcastStatus('Road Block')" class="shrink-0 px-3.5 py-2 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">🚧 Road Block</button>
+            <button onclick="broadcastStatus('Accident / Emergency')" class="shrink-0 px-3.5 py-2 rounded-2xl bg-red-600/30 border border-red-500 text-white text-xs font-bold">🚨 Emergency</button>
+          </div>
+        </div>
+
+        <!-- Nearby Places (Real Google Maps links, ZERO fake ratings/places) -->
+        <div class="px-4 pt-1 space-y-2">
+          <h2 class="font-display text-base font-bold text-white">Find Real Nearby Stops</h2>
+          <p class="text-[11px] text-zinc-500">Opens live Google Maps search near your current GPS coordinates.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openNearbySearch('restaurants')" class="glass-card rounded-2xl py-2.5 px-3 text-xs font-semibold text-zinc-200 hover:border-motoOrange/50 text-left">🍽️ Restaurants</button>
+            <button onclick="openNearbySearch('cafes')" class="glass-card rounded-2xl py-2.5 px-3 text-xs font-semibold text-zinc-200 hover:border-motoOrange/50 text-left">☕ Cafes</button>
+            <button onclick="openNearbySearch('petrol pump')" class="glass-card rounded-2xl py-2.5 px-3 text-xs font-semibold text-zinc-200 hover:border-motoOrange/50 text-left">⛽ Petrol Pumps</button>
+            <button onclick="openNearbySearch('EV charging station')" class="glass-card rounded-2xl py-2.5 px-3 text-xs font-semibold text-zinc-200 hover:border-motoOrange/50 text-left">⚡ EV Charging</button>
+            <button onclick="openNearbySearch('motorcycle service center')" class="glass-card rounded-2xl py-2.5 px-3 text-xs font-semibold text-zinc-200 hover:border-motoOrange/50 text-left">🔧 Service Centres</button>
+            <button onclick="openNearbySearch('hospital')" class="glass-card rounded-2xl py-2.5 px-3 text-xs font-semibold text-zinc-200 hover:border-motoOrange/50 text-left">🏥 Hospitals</button>
+            <button onclick="openNearbySearch('hotels')" class="glass-card rounded-2xl py-2.5 px-3 text-xs font-semibold text-zinc-200 hover:border-motoOrange/50 text-left">🏨 Hotels</button>
+            <button onclick="openNearbySearch('scenic viewpoint')" class="glass-card rounded-2xl py-2.5 px-3 text-xs font-semibold text-zinc-200 hover:border-motoOrange/50 text-left">⛰️ Viewpoints</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 5: USER PROFILE & SOS ============ -->
+      <section id="tab-user" class="tab-panel hidden p-4 space-y-5">
+        <div class="flex items-center justify-between pt-2">
+          <h1 class="font-display text-xl font-bold text-white">Profile</h1>
+          <button onclick="openEditProfile()" class="px-3 py-1.5 rounded-xl glass-card text-xs font-semibold text-zinc-200">Edit</button>
+        </div>
+
+        <div class="flex flex-col items-center text-center">
+          <label class="cursor-pointer relative mb-3">
+            <div id="profile-avatar" class="w-24 h-24 rounded-3xl accent-gradient flex items-center justify-center font-display text-3xl font-extrabold text-white overflow-hidden ring-4 ring-white/10"></div>
+            <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
+            <span class="absolute bottom-0 right-0 px-2 py-0.5 rounded-lg bg-zinc-900 border border-white/20 text-[9px] font-bold text-white">Photo</span>
+          </label>
+          <h2 id="profile-name" class="font-display text-xl font-bold text-white"></h2>
+          <p id="profile-username" class="text-xs text-zinc-400"></p>
+          <p id="profile-meta" class="mt-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-zinc-300"></p>
+
+          <!-- Dynamic Stats (start at 0) -->
+          <div class="grid grid-cols-3 gap-4 mt-5 w-full max-w-xs">
+            <div>
+              <p id="stat-groups" class="font-display text-lg font-bold text-white">0</p>
+              <p class="text-[11px] text-zinc-400">Groups</p>
+            </div>
+            <div class="border-x border-white/10">
+              <p id="stat-trips" class="font-display text-lg font-bold text-white">0</p>
+              <p class="text-[11px] text-zinc-400">Trips</p>
+            </div>
+            <div>
+              <p id="stat-status" class="font-display text-lg font-bold text-white">0</p>
+              <p class="text-[11px] text-zinc-400">Logs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emergency Contact & SOS (EMPTY by default) -->
+        <div class="rounded-3xl p-4 bg-gradient-to-br from-red-950/90 to-zinc-950 border border-red-500/30 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold text-red-400 uppercase tracking-wider">Emergency Contacts</p>
+              <p id="sos-primary-text" class="text-xs text-zinc-300 mt-1">No emergency contact added yet.</p>
+              <p id="sos-secondary-text" class="text-[11px] text-zinc-500 mt-0.5"></p>
+            </div>
+            <button onclick="openEditSos()" class="text-xs font-semibold text-white underline shrink-0">Edit</button>
+          </div>
+          <button onclick="triggerSosCall()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-crimsonBright to-motoOrange text-white font-display font-bold text-sm sos-pulse">
+            🚨 SOS Emergency Call
+          </button>
+        </div>
+
+        <!-- Menu -->
+        <div class="glass-card rounded-3xl divide-y divide-white/5 overflow-hidden">
+          <button onclick="switchTab('groups')" class="w-full flex items-center justify-between p-4 hover:bg-white/5 text-sm font-medium text-white"><span>My Groups</span><span class="text-zinc-500">›</span></button>
+          <button onclick="switchTab('home')" class="w-full flex items-center justify-between p-4 hover:bg-white/5 text-sm font-medium text-white"><span>My Trips</span><span class="text-zinc-500">›</span></button>
+          <button onclick="toggleLocationSharing()" class="w-full flex items-center justify-between p-4 hover:bg-white/5 text-sm font-medium text-white"><span>Location Permission</span><span id="privacy-loc-label" class="text-xs text-zinc-400">Off</span></button>
+          <button onclick="exportDataJson()" class="w-full flex items-center justify-between p-4 hover:bg-white/5 text-sm font-medium text-white"><span>Export My Data (JSON)</span><span class="text-zinc-500">↓</span></button>
+        </div>
+
+        <div class="glass-card rounded-3xl divide-y divide-white/5 overflow-hidden">
+          <button onclick="handleLogout()" class="w-full flex items-center justify-between p-4 hover:bg-white/5 text-sm font-medium text-amber-400"><span>Logout</span><span>›</span></button>
+          <button onclick="openModal('delete-modal')" class="w-full flex items-center justify-between p-4 hover:bg-red-500/10 text-sm font-medium text-red-400"><span>Delete Account</span><span>›</span></button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 5-TAB BOTTOM NAVIGATION ==================== -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] z-40 px-3 pb-3 pt-1">
+      <div class="bg-[#121216]/95 backdrop-blur-xl border border-white/10 rounded-3xl px-2 py-2 flex items-center justify-around shadow-2xl">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-motoOrange">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+          <span class="text-[10px] font-semibold">Home</span>
+        </button>
+        <button onclick="switchTab('groups')" id="nav-groups" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-zinc-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="text-[10px] font-semibold">Groups</span>
+        </button>
+        <button onclick="switchTab('create')" id="nav-create" class="flex items-center justify-center w-14 h-14 -mt-6 rounded-2xl accent-gradient text-white fab-glow border-4 border-obsidian active:scale-95 transition">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        </button>
+        <button onclick="switchTab('maps')" id="nav-maps" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-zinc-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          <span class="text-[10px] font-semibold">Maps</span>
+        </button>
+        <button onclick="switchTab('user')" id="nav-user" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-zinc-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span class="text-[10px] font-semibold">User</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ======================== MODALS ======================== -->
+
+  <!-- GROUP CHAT MODAL -->
+  <div id="chat-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-[460px] h-[86dvh] bg-surface border border-white/10 rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between bg-obsidian">
+        <div>
+          <h3 id="chat-group-name" class="font-display text-base font-bold text-white"></h3>
+          <p id="chat-group-meta" class="text-[11px] text-zinc-400"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openCallModal(activeGroupId)" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-xs font-semibold">📞 Call</button>
+          <button onclick="closeModal('chat-modal')" class="p-2 rounded-xl bg-white/5 text-zinc-400">✕</button>
+        </div>
+      </div>
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar"></div>
+      <div id="chat-reply-bar" class="hidden px-4 py-1.5 bg-zinc-900 border-t border-white/10 flex items-center justify-between text-xs text-zinc-300">
+        <span id="chat-reply-text" class="truncate"></span>
+        <button onclick="clearReply()" class="text-zinc-500 ml-2">✕</button>
+      </div>
+      <div class="p-3 bg-obsidian border-t border-white/10 space-y-2">
+        <div class="flex gap-2">
+          <button onclick="sendChatLocation()" class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] text-zinc-300">📍 Location</button>
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-white/5 text-[11px] text-zinc-300">
+            🖼️ Photo <input type="file" accept="image/*" onchange="sendChatImage(event)" class="hidden" />
+          </label>
+        </div>
+        <form onsubmit="sendChatMessage(event)" class="flex gap-2">
+          <input id="chat-input" type="text" placeholder="Type a message..." autocomplete="off"
+            class="flex-1 px-4 py-2.5 rounded-2xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none focus:border-motoOrange" />
+          <button type="submit" class="px-4 py-2.5 rounded-2xl accent-gradient font-bold text-sm text-white">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- GROUP CALL MODAL -->
+  <div id="call-modal" class="hidden fixed inset-0 z-[60] bg-black/95 flex flex-col justify-between p-6 text-center">
+    <div class="pt-8">
+      <p class="text-xs text-emerald-400 font-semibold uppercase tracking-widest">Group Audio Call</p>
+      <h2 id="call-group-name" class="font-display text-2xl font-bold text-white mt-1"></h2>
+      <p id="call-timer" class="text-sm text-zinc-400 font-mono mt-1">00:00</p>
+    </div>
+    <iframe
+      id="group-call-frame"
+      allow="camera; microphone; fullscreen; display-capture"
+      style="width: 100%; max-width: 420px; height: 420px; border: 0; border-radius: 16px; background: #000; margin: 0 auto;"
+      src="">
+    </iframe>
+    <div class="flex items-center justify-center gap-5 pb-8">
+      <button onclick="toggleCallMute()" class="w-14 h-14 rounded-full bg-zinc-800 text-white text-xl">🎙️</button>
+      <button onclick="endCall()" class="w-16 h-16 rounded-full bg-red-600 text-white text-2xl">✕</button>
+    </div>
+  </div>
+
+  <!-- JOIN GROUP BY CODE MODAL -->
+  <div id="join-group-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-5">
+    <form onsubmit="handleJoinByCode(event)" class="w-full max-w-sm glass-card rounded-3xl p-5 space-y-3">
+      <h3 class="font-display text-base font-bold text-white">Join Group by Invite Code</h3>
+      <input id="join-code-input" required placeholder="e.g., CM-1234" class="w-full px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white font-mono uppercase" />
+      <p class="text-[11px] text-zinc-500">Matches groups stored in your workspace.</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('join-group-modal')" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-xs text-zinc-300">Cancel</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-xl accent-gradient text-xs font-bold text-white">Join</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- NOTIFICATIONS MODAL -->
+  <div id="notifications-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-[460px] max-h-[75dvh] bg-surface border border-white/10 rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <h3 class="font-display text-base font-bold text-white">Notifications & Status Logs</h3>
+        <button onclick="closeModal('notifications-modal')" class="p-1.5 rounded-xl bg-white/5 text-zinc-400">✕</button>
+      </div>
+      <div id="notifications-list" class="p-4 space-y-2.5 overflow-y-auto no-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-5">
+    <form onsubmit="saveProfile(event)" class="w-full max-w-sm glass-card rounded-3xl p-5 space-y-3">
+      <h3 class="font-display text-base font-bold text-white">Edit Profile</h3>
+      <input id="edit-prof-name" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white" />
+      <input id="edit-prof-phone" placeholder="Phone Number" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white" />
+      <input id="edit-prof-bike" placeholder="Motorcycle Brand & Model" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white" />
+      <input id="edit-prof-city" placeholder="City" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white" />
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('edit-profile-modal')" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-xs text-zinc-300">Cancel</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-xl accent-gradient text-xs font-bold text-white">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- EDIT EMERGENCY CONTACTS MODAL -->
+  <div id="edit-sos-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-5">
+    <form onsubmit="saveSosContacts(event)" class="w-full max-w-sm glass-card rounded-3xl p-5 space-y-3">
+      <h3 class="font-display text-base font-bold text-white">Emergency Contacts</h3>
+      <input id="edit-sos-name1" required placeholder="Primary Contact Name *" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white" />
+      <input id="edit-sos-phone1" required type="tel" placeholder="Primary Phone Number *" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white" />
+      <input id="edit-sos-name2" placeholder="Secondary Contact Name (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white" />
+      <input id="edit-sos-phone2" type="tel" placeholder="Secondary Phone (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-sm text-white" />
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('edit-sos-modal')" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-xs text-zinc-300">Cancel</button>
+        <button type="submit" class="flex-1 py-2.5 rounded-xl accent-gradient text-xs font-bold text-white">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- SOS CONFIRM MODAL -->
+  <div id="sos-modal" class="hidden fixed inset-0 z-[70] bg-black/85 flex items-center justify-center p-5">
+    <div class="w-full max-w-sm rounded-3xl bg-zinc-950 border border-red-500/40 p-6 text-center space-y-4">
+      <div class="text-4xl">🚨</div>
+      <h3 class="font-display text-xl font-bold text-white">Confirm SOS Call</h3>
+      <p class="text-sm text-zinc-300">Open your phone's dialer to call <span id="sos-confirm-name" class="font-bold text-white"></span>?</p>
+      <a id="sos-tel-anchor" href="#" class="block w-full py-3.5 rounded-2xl bg-red-600 text-white font-bold text-sm">Open Dialer</a>
+      <button onclick="closeModal('sos-modal')" class="w-full py-2.5 rounded-2xl bg-zinc-900 text-zinc-300 text-xs">Cancel</button>
+    </div>
+  </div>
+
+  <!-- FIREBASE SETUP INFO MODAL -->
+  <div id="firebase-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-5">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 space-y-3">
+      <h3 class="font-display text-base font-bold text-white" id="firebase-modal-title">Connect Firebase Auth</h3>
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        Google Sign-In, Apple Sign-In, and live SMS OTP require your own Firebase project configuration. For now, use <b>Create Account</b> with email & password to store your profile locally.
+      </p>
+      <button onclick="closeModal('firebase-modal')" class="w-full py-2.5 rounded-xl accent-gradient text-xs font-bold text-white">Got it</button>
+    </div>
+  </div>
+
+  <!-- NEWS API CONFIG MODAL -->
+  <div id="news-api-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-5">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 space-y-3">
+      <h3 class="font-display text-base font-bold text-white">Configure News API</h3>
+      <p class="text-xs text-zinc-400 leading-relaxed">
+        CLUSTER MOTO never generates fake news. To load a live feed, connect a NewsAPI / GNews proxy backend or use the verified official links on the Home tab.
+      </p>
+      <button onclick="closeModal('news-api-modal')" class="w-full py-2.5 rounded-xl accent-gradient text-xs font-bold text-white">Close</button>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD MODAL -->
+  <div id="forgot-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-5">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 space-y-3">
+      <h3 class="font-display text-base font-bold text-white">Reset Password</h3>
+      <p class="text-xs text-zinc-400">Because this standalone build stores accounts locally in your browser without a server, you can clear local storage via Delete Account to create a new password, or attach Firebase Auth for email resets.</p>
+      <button onclick="closeModal('forgot-modal')" class="w-full py-2.5 rounded-xl accent-gradient text-xs font-bold text-white">Close</button>
+    </div>
+  </div>
+
+  <!-- TERMS MODAL -->
+  <div id="terms-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-5">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 space-y-3">
+      <h3 class="font-display text-base font-bold text-white">Terms & Privacy Policy</h3>
+      <p class="text-xs text-zinc-300 leading-relaxed">CLUSTER MOTO stores all your entered profile, group, trip, and emergency contact details strictly on your device using browser <code>localStorage</code>. GPS location is only requested when you tap Locate Me or Share GPS.</p>
+      <button onclick="closeModal('terms-modal')" class="w-full py-2.5 rounded-xl accent-gradient text-xs font-bold text-white">Understood</button>
+    </div>
+  </div>
+
+  <!-- DELETE ACCOUNT CONFIRM MODAL -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-5">
+    <div class="w-full max-w-sm rounded-3xl bg-zinc-950 border border-red-500/30 p-5 space-y-3 text-center">
+      <h3 class="font-display text-base font-bold text-white">Delete Account & All Data?</h3>
+      <p class="text-xs text-zinc-400">This permanently clears your profile, groups, trips, and messages from this browser.</p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('delete-modal')" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-xs text-zinc-300">Cancel</button>
+        <button onclick="confirmDeleteAccount()" class="flex-1 py-2.5 rounded-xl bg-red-600 text-xs font-bold text-white">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-2xl bg-zinc-900/95 border border-motoOrange/50 text-xs font-semibold text-white shadow-2xl"></div>
+
+  <script src="./js/app.js"></script>
+
+
+  <!-- FIREBASE FIRESTORE SYNC (CROSS-DEVICE GROUPS & LIVE CHAT) -->
+  <script type="module" src="./js/firebase.js"></script>
+</body>
+</html>

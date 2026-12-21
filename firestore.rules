@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Secure default. The current app's sign-in screen is local-only and does not
+    // authenticate users with Firebase Auth. Do not open database access publicly.
+    // Add authenticated, ownership-based rules after Firebase Authentication is integrated.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

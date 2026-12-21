@@ -1,0 +1,11 @@
+# Dependencies and local tooling
+node_modules/
+.firebase/
+.firebase_*
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+# Local logs
+*.log

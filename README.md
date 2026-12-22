@@ -1,15 +1,69 @@
-# Firebase backend
+# 🏍️ Cluster Moto
 
-The current frontend connects to Cloud Firestore for group records and chat messages. Firebase configuration is in `frontend/js/firebase.js`. The Firebase web config is visible to browsers by design; secure the project with Firebase Authentication, Firestore Security Rules, and API-key restrictions.
+### Ride Together. Connect Together. Explore Together.
 
-## Important current limitation
-The app's login/register flow currently stores its user state in browser `localStorage`. It is **not Firebase Authentication**. Therefore, do not deploy permissive Firestore rules or treat the current client-side login as identity verification. The included `firestore.rules` denies all database access as a safe default.
+## 🌐 Introduction
 
-## Enable Firestore safely
-1. Enable Firebase Authentication (for example Google/email sign-in).
-2. Replace the local-only login/register flow with Firebase Auth and use the authenticated UID as the owner/member identity.
-3. Add owner/member-based Firestore rules for the `groups` collection.
-4. Test rules in the Firebase Emulator Suite before deployment.
-5. Deploy rules with the Firebase CLI after reviewing them.
+**Cluster Moto** is a motorcycle community platform designed to bring riders together and make group riding more connected, organised and enjoyable.
 
-The frontend currently expects a `groups` collection with documents containing `id`, `name`, `desc`, `privacy`, `rules`, `inviteCode`, `admin`, `members`, and `messages`.
+The platform allows motorcycle enthusiasts to connect with other riders, create and join riding groups, plan future road trips and communicate with group members. It aims to make group rides easier by providing a common platform where riders can share updates, discuss plans and help each other during journeys.
+
+Whether you are planning a weekend ride, a long-distance road trip or simply looking to connect with fellow bikers, Cluster Moto brings the riding community together.
+
+## ✨ Key Features
+
+- 👥 **Rider Community:** Connect with fellow motorcycle enthusiasts.
+- 🏍️ **Create Groups:** Create your own riding groups.
+- 🤝 **Join Groups:** Discover and join existing riding communities.
+- 💬 **Group Communication:** Communicate and share updates with members.
+- 📞 **Group Calls:** Support group voice communication.
+- 🗺️ **Trip Planning:** Organise upcoming rides and road trips.
+- 📰 **Latest Updates:** Stay informed about new motorcycle and automobile launches.
+- 👤 **User Profiles:** Maintain your rider profile and share information.
+
+## 🎯 Project Objective
+
+The main objective of Cluster Moto is to create a connected motorcycle riding community where riders can communicate, organise trips, share experiences and support one another throughout their journeys.
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| HTML5 | Website structure |
+| CSS3 | Styling and responsive design |
+| JavaScript | Application functionality |
+| Firebase | Backend services |
+| Cloud Firestore | Database |
+| GitHub | Source code management |
+
+## 📂 Project Structure
+
+```text
+Cluster-Moto/
+│
+├── index.html
+├── styles.css
+├── app.js
+├── firebase.js
+├── firebase.json
+├── firestore.rules
+├── ARCHITECTURE.md
+├── README.md
+├── .gitignore
+└── test.html
+```
+
+## 🚀 Project Vision
+
+Our vision is to build a digital platform that makes motorcycle riding more social, convenient and organised. Cluster Moto aims to connect individual riders and transform them into a strong riding community.
+
+## 🔗 Project Links
+
+- **Live Website:** https://clustermoto.netlify.app/
+- **GitHub Repository:** https://github.com/Udit-Salvi/sc-hac
+
+---
+
+### Made with ❤️ for the Motorcycle Community
+
+**Cluster Moto – Your Ride, Your People, Your Community.**
